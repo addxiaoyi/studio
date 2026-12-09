@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+env:
+  NEXT_PUBLIC_SERVER_BASE_URL: http://localhost:3001
+  DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/helstera
+  HELSTERA_AGENT_BACKEND_MODE: state
+  HELSTERA_AGENT_MODEL: google:gemini-3-flash-preview
+  HELSTERA_SERVER_PORT: 3001
+  HELSTERA_WEB_ORIGIN: http://localhost:3000
+
+jobs:
+  test:
+    name: Typecheck + Unit + E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: Loomic
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: helstera
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d helstera"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set storage root
+        run: echo "STORAGE_ROOT=$RUNNER_TEMP/loomic-storage" >> "$GITHUB_ENV"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: Loomic/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared package
+        run: pnpm --filter @helstera/shared build
+
+      - name: Apply local PostgreSQL migrations
+        run: pnpm --filter @helstera/server exec node --import tsx src/local-db/migrate.ts
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Install server Chromium
+        run: pnpm --filter @helstera/server exec playwright install --with-deps chromium
+
+      - name: Unit tests (server)
+        env:
+          HELT_TEST_DATABASE_URL: ${{ env.DATABASE_URL }}
+        run: pnpm --filter @helstera/server test:ci
+
+      - name: Unit tests (shared)
+        run: pnpm --filter @helstera/shared test
+
+      - name: Unit tests (browser assistant)
+        run: pnpm --filter @helstera/browser-assistant test
+
+      - name: Unit tests (desktop)
+        run: pnpm --filter @helstera/desktop test
+
+      - name: Unit tests (web)
+        run: pnpm --filter @helstera/web test
+
+      - name: Install Playwright browsers
+        run: pnpm --filter @helstera/web exec playwright install --with-deps chromium
+
+      - name: Common browser E2E (web 3000, API 3001)
+        run: pnpm --filter @helstera/web e2e --project=chromium
+        env:
+          E2E_BASE_URL: http://localhost:3000
+
+      - name: Build (verifies static export succeeds)
+        run: pnpm --filter @helstera/web build
