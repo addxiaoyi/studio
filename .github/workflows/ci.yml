@@ -72,13 +72,13 @@ jobs:
       - name: Unit tests (server)
         env:
           HELT_TEST_DATABASE_URL: ${{ env.DATABASE_URL }}
-        run: pnpm --filter @helstera/server test:ci
+        run: pnpm --filter @helstera/server test
 
       - name: Unit tests (shared)
         run: pnpm --filter @helstera/shared test
 
       - name: Unit tests (browser assistant)
-        run: pnpm --filter @helstera/browser-assistant test
+        run: pnpm --dir apps/browser-assistant test
 
       - name: Unit tests (desktop)
         run: pnpm --filter @helstera/desktop test
@@ -89,7 +89,7 @@ jobs:
       - name: Install Playwright browsers
         run: pnpm --filter @helstera/web exec playwright install --with-deps chromium
 
-      - name: Common browser E2E (web 3000, API 3001)
+      - name: Web browser E2E
         run: pnpm --filter @helstera/web e2e --project=chromium
         env:
           E2E_BASE_URL: http://localhost:3000
