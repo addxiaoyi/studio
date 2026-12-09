@@ -52,8 +52,8 @@ importers:
         specifier: ^1.32.1
         version: 1.32.1(@cfworker/json-schema@4.1.1)(supports-color@7.2.0)(zod@4.3.6)
       '@nut-tree/nut-js':
-        specifier: ^4.2.0
-        version: 4.2.0(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13)
+        specifier: npm:@nut-tree-fork/nut-js@4.2.0
+        version: '@nut-tree-fork/nut-js@4.2.0(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13)'
       electron-updater:
         specifier: ^6.3.9
         version: 6.8.9(supports-color@7.2.0)
@@ -1699,46 +1699,46 @@ packages:
     engines: {node: ^12.13.0 || ^14.15.0 || >=16.0.0}
     deprecated: This functionality has been moved to @npmcli/fs
 
-  '@nut-tree/default-clipboard-provider@4.2.0':
-    resolution: {integrity: sha512-O9EXd7F+iuHcm1XaIT1wNa34WYQDxriKYwUhyofvJpl0fJ0ou3u+nxHITmsr1zoBoERaOhG+PT3MSSNsQ+rTug==}
-    peerDependencies:
-      '@nut-tree/nut-js': ^3
+  '@nut-tree-fork/default-clipboard-provider@4.2.0':
+    resolution: {integrity: sha512-RhHV9JpxJebymjEDoAGGRYnpV+3WkK/9tgUce1ZLE0VUwTyMBDBF9C953CKnvuHlh6eg7oTh9j0O/O06r93gCA==}
 
-  '@nut-tree/libnut-darwin@2.7.1':
-    resolution: {integrity: sha512-yJKwAeWuORi+EN4tWkJj/9L5f/MO6FT7ida0CSeN8AT4KppCAsXdkLcQjirFTuWrCVvbkizVTSE3d/J7rVi0kw==}
+  '@nut-tree-fork/libnut-darwin@2.7.1':
+    resolution: {integrity: sha512-fn+VNzrCfOEJVkoI9kPELQfY8z+Ml7zNaE9Peec368gzEtjs5OaggmLLyDMLw5TKkluEysWZ3ZbxrUMhmJl48w==}
     engines: {node: '>=10.15.3'}
     cpu: [x64, arm64]
     os: [darwin, linux, win32]
 
-  '@nut-tree/libnut-linux@2.7.1':
-    resolution: {integrity: sha512-ZAGoKL1ugy/2fibseOGhyZkthCdBRuTqf2fgHZgum0DQQAZCCNis+mySiTj4p+Xqeowe5t0L0Pn279embjz4bw==}
+  '@nut-tree-fork/libnut-linux@2.7.1':
+    resolution: {integrity: sha512-fKVI/MPZmf4NlLEKLgK4jLddzIQInCNhlTK7mBBVmy+YtWteYXsQ2q0AIyxaR9AspreQoM0C24N6Nf48Xz+aoQ==}
     engines: {node: '>=10.15.3'}
     cpu: [x64, arm64]
     os: [darwin, linux, win32]
 
-  '@nut-tree/libnut-win32@2.7.1':
-    resolution: {integrity: sha512-QmaQt1U7jXNjhqb10x6Ziijbhvqn2o50WgADZMM7mADVc5iDf3Xhd9yA1TmiGbgfqxkRPq9HpuInoYBz0U234g==}
+  '@nut-tree-fork/libnut-win32@2.7.1':
+    resolution: {integrity: sha512-yXryAG8cLG6NwhwKJhVF5vSivi5HipyogYetFKTte/zjFnMlQRI8OOXhj87FtHDLwqKjB3F6ZMUXKiVZsjNSAA==}
     engines: {node: '>=10.15.3'}
     cpu: [x64, arm64]
     os: [darwin, linux, win32]
 
-  '@nut-tree/libnut@4.2.0':
-    resolution: {integrity: sha512-rXrxxFs9TBAIsOHhO699y58J7kYvln/8dlq/BIPc9LcNEVthf/5Yp64acSTaZ/sjlWNboDxIBFHTWapxWHTB6w==}
+  '@nut-tree-fork/libnut@4.2.0':
+    resolution: {integrity: sha512-7fukIc0pSqr39DfcVl420IulyRj6Kru0x3lzuSTwWV8kh7LJ69v6eFdoZEnhSnD0OJXwGeMWKsrZrlh6IxYhEw==}
     engines: {node: '>=10.15.3'}
-    peerDependencies:
-      '@nut-tree/nut-js': ^3
 
-  '@nut-tree/nut-js@4.2.0':
-    resolution: {integrity: sha512-/xXsE7Z6+lOiltZgNWy6uPgiReSabgEYiTJFG2VqA9kRELtoiTyLM8ySds78zpPdTYYaL/Usi05+u54pIXnqQA==}
+  '@nut-tree-fork/node-mac-permissions@2.2.1':
+    resolution: {integrity: sha512-iSfOTDiBZ7VDa17PoQje5rUaZSvSAaq+XEyXCmhPuQwV5XuNU02Grv6oFhsdpz89w7+UvB/8KX/cX5IYQ5o2Bw==}
+    os: [darwin]
+
+  '@nut-tree-fork/nut-js@4.2.0':
+    resolution: {integrity: sha512-laFkO1whtpEdWkc8CzJ1ZM+xkYWfkGHguwaFMWTEsihrLB2L7Bf3YblIJVfYfkVXn1OlefrCZ88EZWvkojfbUQ==}
     engines: {node: '>=16'}
     cpu: [x64, arm64]
     os: [linux, darwin, win32]
 
-  '@nut-tree/provider-interfaces@4.2.0':
-    resolution: {integrity: sha512-hx5Lc9RwkWmP92BxBc+SCL3/hhR4a95xj5QP2xhsvrgnGyUceRGgcr47kJRx8GL8qmrm/e9on0cZAG2SfSD30A==}
+  '@nut-tree-fork/provider-interfaces@4.2.0':
+    resolution: {integrity: sha512-bTgfMMj4/Exdb6vclodinp2q1BYFQ/KXAF2rcH3cGsWVAOv+//BmSgqU/sFiR65D3f+Q913TbwghgyP6pun/dw==}
 
-  '@nut-tree/shared@4.2.0':
-    resolution: {integrity: sha512-XAM/Ou2OY+Bp36HBMr31E50jgWZZuImlJQJcevmuXIq+x5ssf76uEewyIT2DyxqT1KUUFY/d+JD6SoY7Ox4zlg==}
+  '@nut-tree-fork/shared@4.2.0':
+    resolution: {integrity: sha512-pgnQZ0dnQxsvytvYrn3Yed6t6Gy1IUijoG/e1tv72a82XgAQ3VwEVsZ1CdATUOD2mKgg9ms0jG6Z+58H0qsxqg==}
 
   '@open-draft/deferred-promise@2.2.0':
     resolution: {integrity: sha512-CecwLWx3rhxVQF6V4bAgPS5t+So2sTbPgAzafKkVizyi7tlwpcFpdFqq+wqF2OwNBmqFuu6tOyouTuxgpMfzmA==}
@@ -5593,6 +5593,8 @@ packages:
   node-addon-api@1.7.2:
     resolution: {integrity: sha512-ibPK3iA+vaY1eEjESkQkM0BbCqFOaZMiXRTtdB0u7b4djtY6JnsjvPdUHVMg6xQt3B8fpTTWHI9A+ADjM9frzg==}
 
+  node-addon-api@5.0.0: {}
+
   node-api-version@0.2.1:
     resolution: {integrity: sha512-2xP/IGGMmmSQpI1+O/k72jF/ykvZ89JeuKX3TLJAYPDVLUalrshrLHkeVcCCZqG/eEa635cr8IBYzgnDvM2O8Q==}
 
@@ -8993,50 +8995,60 @@ snapshots:
       mkdirp: 1.0.4
       rimraf: 3.0.2
 
-  '@nut-tree/default-clipboard-provider@4.2.0(@nut-tree/nut-js@4.2.0(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13))':
+  '@nut-tree-fork/default-clipboard-provider@4.2.0':
     dependencies:
-      '@nut-tree/nut-js': 4.2.0(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13)
       clipboardy: 2.3.0
 
-  '@nut-tree/libnut-darwin@2.7.1':
+  '@nut-tree-fork/libnut-darwin@2.7.1':
     dependencies:
       bindings: 1.5.0
+    optionalDependencies:
+      '@nut-tree-fork/node-mac-permissions': 2.2.1
 
-  '@nut-tree/libnut-linux@2.7.1':
+  '@nut-tree-fork/libnut-linux@2.7.1':
     dependencies:
       bindings: 1.5.0
+    optionalDependencies:
+      '@nut-tree-fork/node-mac-permissions': 2.2.1
 
-  '@nut-tree/libnut-win32@2.7.1':
+  '@nut-tree-fork/libnut-win32@2.7.1':
     dependencies:
       bindings: 1.5.0
+    optionalDependencies:
+      '@nut-tree-fork/node-mac-permissions': 2.2.1
 
-  '@nut-tree/libnut@4.2.0(@nut-tree/nut-js@4.2.0(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13))':
+  '@nut-tree-fork/libnut@4.2.0':
     dependencies:
-      '@nut-tree/libnut-darwin': 2.7.1
-      '@nut-tree/libnut-linux': 2.7.1
-      '@nut-tree/libnut-win32': 2.7.1
-      '@nut-tree/nut-js': 4.2.0(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13)
+      '@nut-tree-fork/libnut-darwin': 2.7.1
+      '@nut-tree-fork/libnut-linux': 2.7.1
+      '@nut-tree-fork/libnut-win32': 2.7.1
 
-  '@nut-tree/nut-js@4.2.0(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13)':
+  '@nut-tree-fork/node-mac-permissions@2.2.1':
     dependencies:
-      '@nut-tree/default-clipboard-provider': 4.2.0(@nut-tree/nut-js@4.2.0(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13))
-      '@nut-tree/libnut': 4.2.0(@nut-tree/nut-js@4.2.0(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13))
-      '@nut-tree/provider-interfaces': 4.2.0(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13)
-      '@nut-tree/shared': 4.2.0(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13)
+      bindings: 1.5.0
+      node-addon-api: 5.0.0
+    optional: true
+
+  '@nut-tree-fork/nut-js@4.2.0(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13)':
+    dependencies:
+      '@nut-tree-fork/default-clipboard-provider': 4.2.0
+      '@nut-tree-fork/libnut': 4.2.0
+      '@nut-tree-fork/provider-interfaces': 4.2.0(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13)
+      '@nut-tree-fork/shared': 4.2.0(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13)
       jimp: 0.22.10(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13)
       node-abort-controller: 3.1.1
     transitivePeerDependencies:
       - debug
       - encoding
 
-  '@nut-tree/provider-interfaces@4.2.0(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13)':
+  '@nut-tree-fork/provider-interfaces@4.2.0(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13)':
     dependencies:
-      '@nut-tree/shared': 4.2.0(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13)
+      '@nut-tree-fork/shared': 4.2.0(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13)
     transitivePeerDependencies:
       - debug
       - encoding
 
-  '@nut-tree/shared@4.2.0(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13)':
+  '@nut-tree-fork/shared@4.2.0(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13)':
     dependencies:
       jimp: 0.22.10(debug@4.4.3(supports-color@7.2.0))(encoding@0.1.13)
       node-abort-controller: 3.1.1
@@ -13513,6 +13525,9 @@ snapshots:
   node-abort-controller@3.1.1: {}
 
   node-addon-api@1.7.2:
+    optional: true
+
+  node-addon-api@5.0.0:
     optional: true
 
   node-api-version@0.2.1:
