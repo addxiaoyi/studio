@@ -21,7 +21,7 @@ export function getDesktopUpdatePolicy(input: {
   if (!input.isPackaged) {
     return { enabled: false, canInstall: false, reason: "development build" };
   }
-  if (input.isPortable && (input.platform ?? process.platform) === "win32") {
+  if (input.isPortable && (input.platform ?? "win32") === "win32") {
     return {
       enabled: false,
       canInstall: false,
