@@ -9,6 +9,7 @@ import { GradualBlur } from "@/components/gradual-blur";
 import { createProject, deleteGeneratedAssets, fetchGeneratedAssets, publishAsset, unpublishAsset, restoreGeneratedAsset, type GeneratedAsset } from "@/lib/server-api";
 import { isCompatibleAssetPreviewMime } from "@/lib/asset-preview";
 import { chooseLocalAssetFolder, getLocalAssetFolderName, saveAssetToLocalFolder } from "@/lib/local-asset-storage";
+import { formatApiServerActionError } from "@/lib/api-error-message";
 
 const PREVIEW_CONCURRENCY = 4;
 const PREVIEW_TIMEOUT_MS = 12_000;
@@ -193,7 +194,9 @@ export default function AssetsPage() {
       setAssets((current) => current.map((item) => item.id === asset.id ? { ...item, published: true } : item));
       setPublishNotice("作品已公开到作品库");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "公开作品失败");
+      setError(
+        formatApiServerActionError(cause, "asset-publishing", "公开作品失败"),
+      );
       setErrorAction({ type: "publish", assetId: asset.id });
     } finally {
       setPublishingId(null);
@@ -212,7 +215,13 @@ export default function AssetsPage() {
       const canvasRoute = pathname.startsWith("/desktop-app/") ? "/desktop-app/canvas" : "/canvas";
       router.push(`${canvasRoute}?id=${project.primaryCanvas.id}&assetId=${encodeURIComponent(asset.id)}&mediaType=${asset.mediaType}`);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "无法打开图片编辑器");
+      setError(
+        formatApiServerActionError(
+          cause,
+          "editor-project-creation",
+          "无法打开图片编辑器",
+        ),
+      );
       setErrorAction({ type: "editor", assetId: asset.id });
     } finally {
       setOpeningId(null);

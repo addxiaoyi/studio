@@ -89,6 +89,11 @@ jobs:
       - name: Install Playwright browsers
         run: pnpm --filter @helstera/web exec playwright install --with-deps chromium
 
+      - name: Start API for browser E2E
+        run: |
+          pnpm --filter @helstera/server exec node --import tsx ./src/server.ts > "$RUNNER_TEMP/loomic-api.log" 2>&1 &
+          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-connrefused http://localhost:3001/api/health
+
       - name: Web browser E2E
         run: pnpm --filter @helstera/web e2e --project=chromium
         env:
