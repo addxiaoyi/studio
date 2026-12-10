@@ -74,33 +74,23 @@ export function AuthShell({
             <HelsteraBrandMark size="lg" animated className="text-background" />
           </motion.div>
 
-          <motion.h1
-            variants={fadeUp}
-            custom={1}
-            className="text-3xl md:text-4xl font-medium tracking-tight leading-tight mb-5"
-          >
+          <h1 className="text-3xl md:text-4xl font-medium tracking-tight leading-tight mb-5">
             {title}
-          </motion.h1>
+          </h1>
 
-          <motion.p
-            variants={fadeUp}
-            custom={2}
-            className="mb-12 max-w-md text-base text-background/60 font-light leading-relaxed"
-          >
+          <p className="mb-12 max-w-md text-base text-background/60 font-light leading-relaxed">
             {description}
-          </motion.p>
+          </p>
 
           <ul className="space-y-4">
-            {features.map((text, index) => (
-              <motion.li
+            {features.map((text) => (
+              <li
                 key={text}
-                variants={fadeUp}
-                custom={index + 3}
                 className="flex items-start gap-3 text-sm text-background/70 font-light"
               >
                 <span className="mt-1.5 block h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
                 {text}
-              </motion.li>
+              </li>
             ))}
           </ul>
         </motion.div>

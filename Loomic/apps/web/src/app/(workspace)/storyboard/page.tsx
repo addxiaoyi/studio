@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { StyledSelect } from "@/components/ui/styled-select";
 import { useAuth } from "@/lib/auth-context";
+import { formatApiServerActionError } from "@/lib/api-error-message";
 import {
   ApiApplicationError,
   createProject,
@@ -305,7 +306,13 @@ export default function StoryboardPage() {
       );
       setEditingAssetId(null);
     } catch (error) {
-      setAssetError(error instanceof Error ? error.message : "资产保存失败，请重试。");
+      setAssetError(
+        formatApiServerActionError(
+          error,
+          "storyboard-asset-saving",
+          "资产保存失败，请重试。",
+        ),
+      );
       setAssetErrorAction({ type: "save", assetId: asset.id });
     } finally {
       setSavingAsset(false);

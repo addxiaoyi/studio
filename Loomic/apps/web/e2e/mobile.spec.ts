@@ -138,6 +138,22 @@ test.describe("Mobile (iPhone 14)", () => {
         body: JSON.stringify({ projects: [] }),
       }),
     );
+    await page.route("**/api/home/overview**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          ok: true,
+          data: {
+            periodDays: 14,
+            activeProjects: 0,
+            monthlyGenerations: 0,
+            teamMembers: 1,
+            daily: [],
+          },
+        }),
+      }),
+    );
     // Seed the supabase auth cookie so the browser client thinks we're signed in
     await page.goto("/home");
     await page.waitForLoadState("networkidle");

@@ -46,6 +46,13 @@ async function mockWorkspace(page: Page) {
       body: JSON.stringify({ projects: [] }),
     }),
   );
+  await page.route("**/api/projects/archived", (route: Route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ projects: [] }),
+    }),
+  );
   await page.route("**/api/home/overview**", (route: Route) =>
     route.fulfill({
       status: 200,

@@ -197,9 +197,9 @@ export default function ContactSalesPage() {
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <h3 className="text-base font-medium text-foreground tracking-tight">
+                      <h2 className="text-base font-medium text-foreground tracking-tight">
                         {plan.name}
-                      </h3>
+                      </h2>
                       <p className="mt-1 text-sm text-muted-foreground font-light">
                         {plan.description}
                       </p>
@@ -239,9 +239,9 @@ export default function ContactSalesPage() {
                 animate="visible"
                 className="mt-6 rounded-[1.5rem] glass-soft border border-border/40 p-7"
               >
-                <h3 className="text-sm font-medium text-foreground tracking-tight">
+                <h2 className="text-sm font-medium text-foreground tracking-tight">
                   其他联系方式
-                </h3>
+                </h2>
                 <div className="mt-5 space-y-4">
                   <a
                     href="mailto:enterprise@helstera.com"

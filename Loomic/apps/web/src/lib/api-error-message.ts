@@ -33,6 +33,11 @@ export type ApiErrorCopy = {
   action: string;
 };
 
+export type ApiErrorActionContext =
+  | "editor-project-creation"
+  | "asset-publishing"
+  | "storyboard-asset-saving";
+
 const COPY: Record<ApiErrorLocale, Record<ApiErrorKind, ApiErrorCopy>> = {
   "zh-CN": {
     network: {
@@ -91,6 +96,22 @@ const COPY: Record<ApiErrorLocale, Record<ApiErrorKind, ApiErrorCopy>> = {
       action:
         "Try again shortly; if it keeps happening, give an administrator the time and the steps you took",
     },
+  },
+};
+
+const ACTION_CONTEXT_COPY: Record<
+  ApiErrorLocale,
+  Record<ApiErrorActionContext, string>
+> = {
+  "zh-CN": {
+    "editor-project-creation": "编辑器项目创建失败",
+    "asset-publishing": "作品库暂时不可用",
+    "storyboard-asset-saving": "资产保存暂时失败",
+  },
+  "en-US": {
+    "editor-project-creation": "Editor project creation failed",
+    "asset-publishing": "Gallery temporarily unavailable",
+    "storyboard-asset-saving": "Asset save failed temporarily",
   },
 };
 
@@ -260,4 +281,19 @@ export function toUserMessage(
     locale,
     typeof detail === "string" ? detail : null,
   );
+}
+
+export function formatApiServerActionError(
+  error: unknown,
+  context: ApiErrorActionContext,
+  fallback: string,
+  locale: ApiErrorLocale = resolveApiErrorLocale(),
+): string {
+  if (classifyApiError(error) === "server") {
+    const genericMessage = toUserMessage(error, locale);
+    return locale === "en-US"
+      ? `${ACTION_CONTEXT_COPY[locale][context]}: ${genericMessage}`
+      : `${ACTION_CONTEXT_COPY[locale][context]}：${genericMessage}`;
+  }
+  return error instanceof Error ? error.message : fallback;
 }
