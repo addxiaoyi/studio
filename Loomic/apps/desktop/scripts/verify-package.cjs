@@ -28,7 +28,7 @@ function verifyPackage(directory, platform, productName = "Helstera") {
   const files = readAsarFiles(join(resources, "app.asar"));
   const required = ["dist-electron/main.js", "dist-electron/preload.js", "dist-electron/recorder-preload.js",
     "node_modules/tesseract.js/src/index.js", "node_modules/ws/index.js",
-    `node_modules/@nut-tree/libnut-${platform}/build/Release/libnut.node`];
+    `node_modules/@nut-tree-fork/libnut-${platform}/build/Release/libnut.node`];
   for (const core of ["tesseract-core", "tesseract-core-lstm", "tesseract-core-simd", "tesseract-core-simd-lstm", "tesseract-core-relaxedsimd", "tesseract-core-relaxedsimd-lstm"]) {
     required.push(`node_modules/tesseract.js-core/${core}.js`, `node_modules/tesseract.js-core/${core}.wasm`);
   }
@@ -42,7 +42,7 @@ function verifyPackage(directory, platform, productName = "Helstera") {
       throw new Error(`Unintended development file in package: ${path}`);
     }
     if (/tesseract\.js-core\/.*\.wasm\.js$|^dist-electron\/.+\/|node_modules\/(react|react-dom)\//.test(path)) throw new Error(`Duplicate build resource in package: ${path}`);
-    const native = path.match(/node_modules\/@nut-tree\/libnut-(win32|linux|darwin)\//);
+    const native = path.match(/node_modules\/@nut-tree-fork\/libnut-(win32|linux|darwin)\//);
     if (native && native[1] !== platform) throw new Error(`Wrong-platform native resource: ${path}`);
   }
   for (const path of ["icon.png", "startup.html", "startup.css", "startup.js", "setup.html", "setup.css", "setup.js", "snapshots.html", "snapshots.css", "snapshots.js", "thumbnail.html", "thumbnail.js", "snapshot-media.js", "snapshot-storage.js", "snapshot-batch.js", "snapshot-merge.js", "licenses/react.txt", "licenses/react-dom.txt"]) {
