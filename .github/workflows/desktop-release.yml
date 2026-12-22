@@ -9,7 +9,7 @@ on:
         default: true
         type: boolean
       platforms:
-        description: Comma-separated platform identifiers to build and publish
+        description: Comma-separated platforms to publish; all four platforms are built
         required: true
         default: windows-x64,macos-x64,macos-arm64,linux-x64
         type: string
@@ -24,20 +24,53 @@ jobs:
   verify:
     name: Verify workspace and desktop login
     runs-on: ubuntu-24.04
+    outputs:
+      platforms: ${{ steps.release.outputs.platforms }}
     defaults:
       run:
         working-directory: Loomic
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate release tag and publish platforms
+        id: release
+        env:
+          REQUESTED_PLATFORMS: ${{ inputs.platforms }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+
+          with open("apps/desktop/package.json", encoding="utf-8") as package_file:
+              version = json.load(package_file)["version"]
+          ref_name = os.environ.get("GITHUB_REF_NAME", "")
+          if os.environ.get("GITHUB_REF_TYPE") == "tag" and ref_name.startswith("desktop-v"):
+              if ref_name.removeprefix("desktop-v") != version:
+                  raise SystemExit(f"Tag {ref_name} does not match package version {version}")
+
+          supported_platforms = ("windows-x64", "macos-x64", "macos-arm64", "linux-x64")
+          requested_platforms = (
+              os.environ.get("REQUESTED_PLATFORMS", "")
+              if os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch"
+              else ",".join(supported_platforms)
+          )
+          platforms = [platform.strip() for platform in requested_platforms.split(",")]
+          invalid_platforms = [platform for platform in platforms if platform not in supported_platforms]
+          if invalid_platforms:
+              raise SystemExit(f"Choose supported publish platforms: {', '.join(supported_platforms)}; received {invalid_platforms!r}")
+          if len(platforms) != len(set(platforms)):
+              raise SystemExit("Select each publish platform once")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output_file:
+              print(f"platforms={','.join(platforms)}", file=output_file)
+          PY
       - uses: pnpm/action-setup@v4
         with:
           version: 11.25.0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
       - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
       - name: Build shared contracts and typecheck
@@ -55,6 +88,50 @@ jobs:
           python -m pip install -r scripts/requirements-desktop-release.txt
           python scripts/test_release_desktop.py
           test -s scripts/production-known-hosts
+
+  video-tools:
+    name: Windows video tools
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install cross compiler
+        timeout-minutes: 10
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          printf '%s\n' \
+            'deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://archive.ubuntu.com/ubuntu noble main universe' \
+            'deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://archive.ubuntu.com/ubuntu noble-updates main universe' \
+            'deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://security.ubuntu.com/ubuntu noble-security main universe' > "$RUNNER_TEMP/desktop-apt.list"
+          desktop_apt_options=(-o "Dir::Etc::sourcelist=$RUNNER_TEMP/desktop-apt.list" -o "Dir::Etc::sourceparts=-" -o Acquire::Retries=2 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20)
+          sudo apt-get "${desktop_apt_options[@]}" update
+          sudo apt-get "${desktop_apt_options[@]}" install -y --no-install-recommends gcc-mingw-w64-x86-64-win32 g++-mingw-w64-x86-64-win32 nasm pkg-config make xz-utils
+      - name: Build pinned FFmpeg and x264
+        run: bash Loomic/scripts/build-windows-video-tools.sh "$RUNNER_TEMP/video-tools"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-video-tools
+          path: ${{ runner.temp }}/video-tools/
+          if-no-files-found: error
+          retention-days: 7
+
+  verify-video-tools:
+    name: Verify Windows video tools
+    needs: video-tools
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-video-tools
+          path: Loomic/apps/desktop/resources/ffmpeg/win-x64
+      - name: Verify Windows video resource package
+        run: node Loomic/apps/desktop/scripts/check-video-resources.mjs
 
   build:
     name: Build ${{ matrix.name }}
@@ -78,7 +155,7 @@ jobs:
             os: ubuntu-24.04
             args: --linux AppImage --x64
             artifact: linux-x64
-    needs: verify
+    needs: [verify, verify-video-tools]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -95,12 +172,22 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build shared contracts
         run: pnpm --filter @helstera/shared build
+      - name: Prepare bundled OpenCLI runtime
+        run: pnpm --filter @helstera/desktop build:opencli
       - name: Verify desktop and browser extension
         run: |
           pnpm --filter @helstera/desktop typecheck
           pnpm --filter @helstera/desktop test
           pnpm --filter @helstera/browser-assistant test
           pnpm --filter @helstera/web exec vitest run test/desktop-login.test.tsx test/auth-callback.test.tsx test/desktop-callback-url.test.ts
+      - uses: actions/download-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: windows-video-tools
+          path: Loomic/apps/desktop/resources/ffmpeg/win-x64
+      - name: Build Windows native helper
+        if: runner.os == 'Windows'
+        run: pnpm --filter @helstera/desktop build:native
       - name: Disable macOS signing auto-discovery
         if: runner.os == 'macOS'
         run: echo "CSC_IDENTITY_AUTO_DISCOVERY=false" >> "$GITHUB_ENV"
@@ -124,9 +211,11 @@ jobs:
 
   publish:
     name: Publish packages and verify production routes
-    needs: build
+    needs: [verify, build]
     if: ${{ github.event_name == 'push' || github.event.inputs.publish == 'true' }}
     runs-on: ubuntu-latest
+    env:
+      RELEASE_PLATFORMS: ${{ needs.verify.outputs.platforms }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -145,7 +234,6 @@ jobs:
           HELT_DEPLOY_USER: ${{ secrets.HELT_DEPLOY_USER }}
           HELT_DEPLOY_PASSWORD: ${{ secrets.HELT_DEPLOY_PASSWORD }}
           HELT_DEPLOY_KNOWN_HOSTS: ${{ github.workspace }}/Loomic/scripts/production-known-hosts
-          RELEASE_PLATFORMS: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.platforms || 'windows-x64,macos-x64,macos-arm64,linux-x64' }}
         run: |
           set -euo pipefail
           IFS=',' read -r -a platforms <<< "$RELEASE_PLATFORMS"
@@ -169,11 +257,8 @@ jobs:
           import urllib.request
 
           version = json.load(open("Loomic/apps/desktop/package.json", encoding="utf-8"))["version"]
-          ref_name = os.environ.get("GITHUB_REF_NAME", "")
-          if ref_name.startswith("desktop-v") and ref_name.removeprefix("desktop-v") != version:
-              raise SystemExit(f"Tag {ref_name} does not match package version {version}")
 
-          for platform in ("windows-x64", "macos-x64", "macos-arm64", "linux-x64"):
+          for platform in os.environ["RELEASE_PLATFORMS"].split(","):
               manifest_url = f"https://studio.0st.top/downloads/desktop-release-{platform}.json"
               with urllib.request.urlopen(manifest_url) as response:
                   manifest = json.load(response)

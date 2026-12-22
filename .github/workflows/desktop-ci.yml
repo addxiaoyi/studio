@@ -100,6 +100,8 @@ jobs:
           done
       - name: Build shared contracts
         run: pnpm --filter @helstera/shared build
+      - name: Prepare bundled OpenCLI runtime
+        run: pnpm --filter @helstera/desktop build:opencli
       - uses: actions/download-artifact@v4
         if: runner.os == 'Windows'
         with:
