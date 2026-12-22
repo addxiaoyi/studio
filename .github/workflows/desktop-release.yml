@@ -172,8 +172,6 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build shared contracts
         run: pnpm --filter @helstera/shared build
-      - name: Prepare bundled OpenCLI runtime
-        run: pnpm --filter @helstera/desktop build:opencli
       - name: Verify desktop and browser extension
         run: |
           pnpm --filter @helstera/desktop typecheck
@@ -275,3 +273,4 @@ jobs:
                       raise SystemExit(f"SHA-256 mismatch for {name}")
               print(f"verified {platform} {version}")
           PY
+
