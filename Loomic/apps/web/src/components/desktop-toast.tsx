@@ -63,7 +63,7 @@ export function DesktopToastProvider({ children }: { children: ReactNode }) {
   return (
     <DesktopToastContext.Provider value={api}>
       {children}
-      <div className="desktop-toast-viewport" aria-label="桌面通知">
+      <div className="desktop-toast-viewport" aria-label="桌面通知" aria-live="polite">
         {toasts.map((toast) => <DesktopNotice key={toast.id} toast={toast} onDismiss={()=>dismiss(toast.id)} closeLabel={copy.chrome.toast.close}/>)}
       </div>
     </DesktopToastContext.Provider>
