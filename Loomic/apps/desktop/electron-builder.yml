@@ -47,7 +47,7 @@ win:
   files:
     - dist
     - dist-electron/*.js
-    - "!node_modules/@nut-tree/libnut-{darwin,linux}/**"
+    - "!node_modules/@nut-tree-fork/libnut-{darwin,linux}/**"
   extraResources:
     - from: resources/native/helstera-uia.exe
       to: native/helstera-uia.exe
@@ -102,7 +102,7 @@ mac:
   files:
     - dist
     - dist-electron/*.js
-    - "!node_modules/@nut-tree/libnut-{win32,linux}/**"
+    - "!node_modules/@nut-tree-fork/libnut-{win32,linux}/**"
   icon: resources/icon.icns
   target:
     - target: dmg
@@ -115,7 +115,7 @@ linux:
   files:
     - dist
     - dist-electron/*.js
-    - "!node_modules/@nut-tree/libnut-{win32,darwin}/**"
+    - "!node_modules/@nut-tree-fork/libnut-{win32,darwin}/**"
   target:
     - target: AppImage
       arch:
